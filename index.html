@@ -584,7 +584,6 @@ const DESK = [
   { label: 'Other stuff', icon: ICONS.folder, run: () => WM.open(OTHER) },
   { label: 'Contact', icon: ICONS.mail, run: () => WM.open(CONTACT) },
   { label: 'Recycle Bin', icon: ICONS.bin, run: () => WM.open(BIN) },
-  { label: 'Spinner clips', icon: ICONS.play, run: () => openPlayer(GAMES.find(g => g.id === 'spinner'), 0) },
   { label: 'GitHub', icon: ICONS.github, href: 'https://github.com/senihyildirim' },
   { label: 'LinkedIn', icon: ICONS.linkedin, href: 'https://www.linkedin.com/in/senihyildirim/' },
 ];
@@ -608,7 +607,6 @@ const DESK = [
   const items = [
     { l: 'Game Library', i: ICONS.games, r: () => WM.open(libraryWindow()) },
     { l: 'My Games (folder view)', i: ICONS.folder, r: () => WM.open(gamesWindow()) },
-    { l: 'Idle Spinner Master clips', i: ICONS.play, r: () => openPlayer(GAMES.find(g => g.id === 'spinner'), 0) },
     { l: 'README.txt', i: ICONS.text, r: () => WM.open(README) },
     { l: 'Journey', i: ICONS.pc, r: () => WM.open(JOURNEY) },
     { l: 'Achievements', i: ICONS.trophy, r: () => WM.open(JAMS) },
