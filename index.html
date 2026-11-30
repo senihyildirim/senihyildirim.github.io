@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senih Yıldırım · Game Developer</title>
+<meta name="description" content="Senih Yıldırım – Unity game developer from Istanbul. Mobile puzzle games, action games and gameplay systems.">
+<meta property="og:title" content="Senih Yıldırım · Game Developer">
+<meta property="og:description" content="Unity game developer from Istanbul. A portfolio that looks like an old desktop.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23008080'/><rect x='2' y='3' width='12' height='9' fill='%23c0c0c0'/><rect x='2' y='3' width='12' height='2' fill='%23000080'/><rect x='5' y='12' width='6' height='1' fill='%23808080'/><rect x='4' y='13' width='8' height='1' fill='%23c0c0c0'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --face: #c0c0c0; --shadow: #808080; --dark: #000; --light: #fff; --hl: #dfdfdf;
+    --t1: #000080; --t2: #1084d0; --desk: #008080; --sel: #000080;
+    --font: Tahoma, "MS Sans Serif", "Segoe UI", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font); font-size: 12px; line-height: 1.45; color: #000;
+    background: var(--desk); overflow: hidden; -webkit-font-smoothing: none;
+    user-select: none;
+  }
+  img { display: block; max-width: 100%; }
+  a { color: #0000aa; }
+  svg.ico { shape-rendering: crispEdges; display: block; }
+
+  /* ----- 3D bevels ----- */
+  .sunk { background: #fff; border: 1px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); box-shadow: inset 1px 1px var(--dark), inset -1px -1px var(--hl); }
+  button, .btn {
+    font: inherit; font-size: 12px; color: #000; background: var(--face); cursor: default;
+    padding: 4px 14px; min-width: 76px; text-decoration: none; display: inline-block; text-align: center;
+    border: 1px solid; border-color: var(--light) var(--dark) var(--dark) var(--light);
+    box-shadow: inset 1px 1px var(--hl), inset -1px -1px var(--shadow);
+  }
+  button:active, .btn:active { border-color: var(--dark) var(--light) var(--light) var(--dark); box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--hl); padding: 5px 13px 3px 15px; }
+  button:focus-visible, .btn:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+  .btn.def { outline: 1px solid #000; outline-offset: 0; }
+
+  /* ----- Desktop ----- */
+  #desktop { position: fixed; inset: 0 0 30px 0; overflow: hidden; background: var(--desk) url('images/spatium-hero.jpg') center / cover no-repeat; }
+  #desktop::before { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,80,80,.55), rgba(0,40,50,.75)); }
+  #icons { position: absolute; left: 10px; top: 10px; display: grid; grid-auto-flow: column; grid-template-rows: repeat(8, 84px); gap: 6px 10px; }
+  .dicon { width: 78px; text-align: center; color: #fff; font-size: 11px; cursor: default; padding: 4px 2px; display: block; text-decoration: none; }
+  .dicon svg { width: 32px; height: 32px; margin: 0 auto 4px; }
+  .dicon span { display: inline-block; padding: 1px 2px; text-shadow: 1px 1px #000; line-height: 1.2; }
+  .dicon:focus { outline: none; }
+  .dicon.sel span, .dicon:focus span { background: var(--sel); outline: 1px dotted #fff; text-shadow: none; }
+  .dicon.sel svg, .dicon:focus svg { filter: brightness(.7) sepia(1) hue-rotate(190deg) saturate(3); }
+
+  /* ----- Windows ----- */
+  .win { position: absolute; background: var(--face); min-width: 260px; display: flex; flex-direction: column;
+    border: 1px solid; border-color: var(--hl) var(--dark) var(--dark) var(--hl); box-shadow: inset 1px 1px var(--light), inset -1px -1px var(--shadow), 2px 2px 0 rgba(0,0,0,.25); padding: 3px; }
+  .win.min { display: none; }
+  .win.max { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+  .tbar { display: flex; align-items: center; gap: 4px; height: 18px; padding: 1px 2px 1px 3px; background: linear-gradient(90deg, #7b7b7b, #b5b5b5); color: #d8d8d8; font-weight: 700; font-size: 11px; }
+  .win.active .tbar { background: linear-gradient(90deg, var(--t1), var(--t2)); color: #fff; }
+  .tbar svg, .tbar img { width: 16px; height: 16px; flex: none; }
+  .tbar .ttl { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 2px; }
+  .tbar .tb { display: flex; gap: 2px; }
+  .tbar .tb button { width: 16px; height: 14px; min-width: 0; padding: 0; font-size: 9px; line-height: 1; font-weight: 700; font-family: "Courier New", monospace; display: grid; place-items: center; }
+  .tbar .tb button:active { padding: 1px 0 0 1px; }
+  .menubar { display: flex; gap: 2px; padding: 2px 0 1px; font-size: 12px; }
+  .menubar span { padding: 1px 6px; }
+  .menubar span:hover { background: var(--sel); color: #fff; }
+  .wbody { flex: 1; overflow: auto; position: relative; min-height: 0; }
+  .status { display: flex; gap: 3px; margin-top: 3px; }
+  .status div { flex: 1; padding: 2px 6px; border: 1px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); font-size: 11px; white-space: nowrap; overflow: hidden; }
+  .status div:last-child { flex: 0 0 130px; }
+  .addr { display: flex; align-items: center; gap: 6px; padding: 3px 4px 4px; border-top: 1px solid var(--light); border-bottom: 1px solid var(--shadow); margin-bottom: 2px; }
+  .addr .box { flex: 1; padding: 2px 4px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .addr .box svg { width: 16px; height: 16px; }
+
+  /* explorer content */
+  .explorer { background: #fff; padding: 12px 10px; display: grid; grid-template-columns: repeat(auto-fill, 90px); gap: 10px 6px; min-height: 100%; align-content: start; }
+  .ficon { width: 90px; text-align: center; font-size: 11px; padding: 4px 2px; }
+  .ficon img { width: 40px; height: 40px; margin: 0 auto 5px; border: 1px solid #555; object-fit: cover; }
+  .ficon svg { width: 40px; height: 40px; margin: 0 auto 5px; }
+  .ficon span { display: inline-block; padding: 1px 2px; line-height: 1.2; }
+  .ficon:hover span, .ficon:focus span { background: var(--sel); color: #fff; outline: 1px dotted #fff; }
+  .ficon:focus { outline: none; }
+  .grp { grid-column: 1 / -1; font-size: 11px; color: #555; border-bottom: 1px solid #ccc; padding: 6px 2px 2px; margin-top: 4px; }
+  .grp:first-child { margin-top: 0; }
+
+  /* game library */
+  .lib { background: #fff; min-height: 100%; }
+  .feat { position: relative; height: 340px; background: #000; overflow: hidden; }
+  .fslide { position: absolute; inset: 0; display: none; }
+  .fslide.on { display: block; }
+  .fslide .fbg { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(18px) brightness(.5); }
+  .fslide .fbg.sharp { inset: 0; filter: none; }
+  .fslide .frow { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 14px; padding: 18px 180px 18px 18px; }
+  .fslide .frow img, .fslide .frow video { height: 100%; width: auto; max-width: 100%; border: 2px solid #000; box-shadow: 4px 4px 0 rgba(0,0,0,.4); object-fit: cover; }
+  .fslide .frow img.wide { height: auto; width: 100%; max-height: 100%; }
+  .fslide .flogo { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: 240px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.7)); }
+  .fslide .fcap { position: absolute; right: 16px; top: 16px; width: 150px; background: var(--face); padding: 8px; border: 1px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); box-shadow: inset 1px 1px var(--hl), inset -1px -1px var(--shadow); }
+  .fslide .fcap img { width: 40px; height: 40px; border: 1px solid #555; margin-bottom: 6px; }
+  .fslide .fcap b { display: block; font-size: 13px; line-height: 1.2; }
+  .fslide .fcap small { display: block; color: #444; margin: 2px 0 8px; }
+  .fslide .fcap button { width: 100%; min-width: 0; padding: 3px 6px; }
+  .feat .fnav { position: absolute; bottom: 8px; left: 8px; display: flex; gap: 4px; }
+  .feat .fnav button { min-width: 0; width: 24px; height: 20px; padding: 0; font-family: "Courier New", monospace; font-weight: 700; }
+  .feat .fdots { position: absolute; bottom: 12px; left: 66px; display: flex; gap: 4px; }
+  .feat .fdots i { width: 8px; height: 8px; background: #fff; border: 1px solid #000; opacity: .4; }
+  .feat .fdots i.on { opacity: 1; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; padding: 12px; }
+  .tile { cursor: pointer; }
+  .tile .tart { aspect-ratio: 3 / 4; overflow: hidden; border: 1px solid #000; position: relative; background: #ddd; }
+  .tile .tart img { width: 100%; height: 100%; object-fit: cover; }
+  .tile .tart .tic { position: absolute; left: 6px; bottom: 6px; width: 36px; height: 36px; border: 2px solid #fff; box-shadow: 1px 1px 0 #000; }
+  .tile .tart .tvid { position: absolute; right: 6px; top: 6px; background: var(--face); font-size: 10px; padding: 1px 5px; border: 1px solid #000; }
+  .tile span { display: block; text-align: center; font-size: 11px; padding: 4px 2px; line-height: 1.2; }
+  .tile:hover span { background: var(--sel); color: #fff; }
+  .tile:hover .tart { outline: 2px solid var(--sel); }
+  .tile.proto .tart { display: grid; place-items: center; background: #f4f4f4; aspect-ratio: 3 / 2; }
+  .tile.proto .tart svg { width: 56px; height: 56px; }
+  .lib .grp { padding: 10px 12px 0; }
+
+  /* game window */
+  .game { display: grid; grid-template-columns: 72px 1fr; gap: 10px 14px; padding: 12px; }
+  .game .gi img { width: 64px; height: 64px; border: 1px solid #555; object-fit: cover; }
+  .game .gi svg { width: 40px; height: 40px; }
+  .game h2 { font-size: 15px; font-weight: 700; }
+  .game .meta { color: #444; font-size: 11px; margin: 2px 0 8px; }
+  .game p { max-width: 520px; user-select: text; }
+  .game .shots { grid-column: 1 / -1; }
+  .game .shots .lbl { font-size: 11px; margin-bottom: 3px; }
+  .strip { display: flex; gap: 6px; padding: 6px; overflow-x: auto; background: #fff; scrollbar-width: thin; }
+  .strip .th { flex: none; height: 110px; position: relative; cursor: pointer; border: 1px solid #555; background: #000; }
+  .strip .th img { height: 100%; width: auto; }
+  .strip .th.vid::after { content: "▶"; position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 26px; height: 26px; background: var(--face); border: 1px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); font-size: 11px; display: grid; place-items: center; }
+  .strip .th:hover { outline: 2px solid var(--sel); outline-offset: -1px; }
+  .game .btns { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* viewer / media player */
+  .viewer { background: #000; display: flex; align-items: center; justify-content: center; height: 100%; padding: 6px; }
+  .viewer img, .viewer video { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .vctl { display: flex; align-items: center; gap: 6px; padding: 4px; }
+  .vctl button { min-width: 0; width: 28px; height: 22px; padding: 0; font-family: "Courier New", monospace; font-weight: 700; }
+  .vctl .pos { flex: 1; font-size: 11px; padding: 2px 6px; }
+
+  /* notepad */
+  .note { background: #fff; font-family: "Courier New", monospace; font-size: 13px; padding: 8px 10px; white-space: pre-wrap; height: 100%; overflow: auto; user-select: text; }
+
+  /* list view */
+  table.lv { border-collapse: collapse; width: 100%; background: #fff; font-size: 12px; }
+  table.lv th { text-align: left; font-weight: 400; background: var(--face); padding: 2px 6px; border: 1px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); position: sticky; top: 0; }
+  table.lv td { padding: 4px 6px; vertical-align: top; border-bottom: 1px solid #eee; user-select: text; }
+  table.lv tr:hover td { background: #e8e8f8; }
+  table.lv td.k { white-space: nowrap; color: #444; }
+
+  /* dialog-ish */
+  .dlg { padding: 14px; display: grid; gap: 10px; }
+  .ach { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; padding: 8px; }
+  .ach svg { width: 36px; height: 36px; }
+  .ach b { display: block; font-size: 13px; }
+  .ach small { color: #444; }
+  .field { display: grid; grid-template-columns: 70px 1fr; gap: 6px; align-items: center; }
+  .field .sunk { padding: 3px 5px; user-select: text; }
+  .form { padding: 12px; display: grid; gap: 8px; }
+  .form .sunk.msg { min-height: 110px; padding: 6px; user-select: text; }
+  .links { display: grid; gap: 6px; padding: 12px; }
+  .links a { display: flex; align-items: center; gap: 10px; padding: 6px 8px; background: #fff; text-decoration: none; color: #000; }
+  .links a:hover { background: var(--sel); color: #fff; }
+  .links a:hover small { color: #ddd; }
+  .links svg { width: 22px; height: 22px; flex: none; }
+  .links small { color: #444; }
+
+  /* ----- Taskbar ----- */
+  #taskbar { position: fixed; left: 0; right: 0; bottom: 0; height: 30px; background: var(--face); border-top: 1px solid var(--light); box-shadow: 0 -1px 0 var(--hl); display: flex; align-items: center; gap: 4px; padding: 2px 3px; z-index: 900; }
+  #start { font-weight: 700; display: flex; align-items: center; gap: 4px; min-width: 0; padding: 2px 8px 2px 5px; height: 22px; }
+  #start svg { width: 16px; height: 16px; }
+  #start.on, #tasks button.on { border-color: var(--dark) var(--light) var(--light) var(--dark); box-shadow: inset 1px 1px var(--shadow), inset -1px -1px var(--hl); background-image: repeating-conic-gradient(#fff 0 25%, var(--face) 0 50%); background-size: 2px 2px; }
+  #tasks { flex: 1; display: flex; gap: 3px; overflow: hidden; height: 22px; margin-left: 4px; border-left: 1px solid var(--shadow); padding-left: 6px; box-shadow: -1px 0 0 var(--light) inset; }
+  #tasks button { height: 22px; min-width: 0; width: 160px; padding: 0 6px; text-align: left; display: flex; align-items: center; gap: 5px; overflow: hidden; white-space: nowrap; font-weight: 400; }
+  #tasks button svg, #tasks button img { width: 16px; height: 16px; flex: none; }
+  #tasks button span { overflow: hidden; text-overflow: ellipsis; }
+  #tasks button.on { font-weight: 700; }
+  #tray { height: 22px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 1px solid; border-color: var(--shadow) var(--light) var(--light) var(--shadow); font-size: 11px; }
+  #tray svg { width: 16px; height: 16px; }
+
+  /* ----- Start menu ----- */
+  #startmenu { position: fixed; left: 2px; bottom: 30px; width: 230px; background: var(--face); display: none; z-index: 950; padding: 3px; border: 1px solid; border-color: var(--hl) var(--dark) var(--dark) var(--hl); box-shadow: inset 1px 1px var(--light), inset -1px -1px var(--shadow); }
+  #startmenu.open { display: flex; }
+  #startmenu .band { width: 24px; background: linear-gradient(0deg, var(--t2), var(--t1)); color: #c0c0c0; writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 700; font-size: 16px; padding: 6px 2px; letter-spacing: 1px; font-family: "Pixelify Sans", var(--font); }
+  #startmenu .band b { color: #fff; }
+  #startmenu ul { list-style: none; flex: 1; padding: 2px 0; }
+  #startmenu li { display: flex; align-items: center; gap: 8px; padding: 5px 8px; font-size: 12px; }
+  #startmenu li a { display: flex; align-items: center; gap: 8px; color: inherit; text-decoration: none; margin: -5px -8px; padding: 5px 8px; flex: 1; }
+  #startmenu li svg { width: 22px; height: 22px; flex: none; }
+  #startmenu li:hover { background: var(--sel); color: #fff; }
+  #startmenu li.sep { padding: 0; margin: 3px 2px; border-top: 1px solid var(--shadow); border-bottom: 1px solid var(--light); }
+
+  /* ----- Shutdown ----- */
+  #shutdown { position: fixed; inset: 0; background: #000; color: #ffb000; display: none; place-items: center; z-index: 1100; font-family: "VT323", monospace; font-size: 30px; text-align: center; line-height: 1.4; padding: 20px; }
+  #shutdown.on { display: grid; }
+  #shutdown a { color: #fff; font-size: 20px; }
+
+  /* ----- Responsive ----- */
+  @media (max-width: 760px) {
+    #icons { grid-template-rows: repeat(5, 80px); gap: 2px 4px; left: 4px; top: 6px; }
+    .dicon { width: 72px; }
+    .win { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; }
+    .tbar .tb .mx { display: none; }
+    .game { grid-template-columns: 56px 1fr; padding: 10px; }
+    .game .gi img { width: 52px; height: 52px; }
+    #tasks button { width: 110px; }
+    #tray span.d { display: none; }
+    .explorer { grid-template-columns: repeat(auto-fill, 78px); }
+    .feat { height: 260px; }
+    .fslide .frow { padding: 12px; gap: 8px; }
+    .fslide .frow img:nth-child(n+3), .fslide .frow video:nth-child(n+3) { display: none; }
+    .fslide .fcap { right: 8px; top: 8px; width: 118px; padding: 6px; }
+    .fslide .fcap img { width: 28px; height: 28px; }
+    .fslide .flogo { width: 150px; }
+    .tiles { grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 8px; }
+    .ficon { width: 78px; }
+    .status div:last-child { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Desktop ===== -->
+<div id="desktop">
+  <div id="icons"></div>
+  <div id="windows"></div>
+</div>
+
+<!-- ===== Start menu ===== -->
+<div id="startmenu">
+  <div class="band"><b>Senih</b>95</div>
+  <ul id="smenu"></ul>
+</div>
+
+<!-- ===== Taskbar ===== -->
+<div id="taskbar">
+  <button id="start" aria-label="Start menu"><svg class="ico" viewBox="0 0 16 16"><rect x="1" y="2" width="6" height="5" fill="#f04a3a"/><rect x="8" y="2" width="6" height="5" fill="#3ab54a"/><rect x="1" y="8" width="6" height="5" fill="#2a7de1"/><rect x="8" y="8" width="6" height="5" fill="#ffc93c"/></svg>Start</button>
+  <div id="tasks"></div>
+  <div id="tray"><svg class="ico" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" fill="#000"/><rect x="3" y="5" width="10" height="6" fill="#55d0ff"/><rect x="6" y="12" width="4" height="1" fill="#000"/><rect x="4" y="13" width="8" height="1" fill="#808080"/></svg><span class="d" id="date"></span><span id="clock"></span></div>
+</div>
+
+<!-- ===== Shutdown ===== -->
+<div id="shutdown"><div>It's now safe to close this tab.<br><br><a href="#" id="reboot">Or click here to restart Senih 95</a></div></div>
+
+<script>
+/* ============ Data ============ */
+const GP = 'https://play.google.com/store/apps/details?id=';
+const GAMES = [
+  { id: 'yarn', name: 'Yarn Away: Stitch Unravel', studio: 'GoodEnough Games', store: 'Google Play', url: GP + 'com.goodenoughgames.yarn.away.stitch.unravel', icon: 'images/yarn-icon.webp',
+    desc: 'Cozy puzzle game. Every level is a knitted picture wrapped around a wooden spool. Spin the spool, tap the right bobbins and pull the yarn colours off the picture one stitch at a time, with only five holders to work with.',
+    tags: 'Unity · Mobile · Puzzle', shots: [1,2,3,4,5].map(i => `images/yarn-${i}.webp`) },
+  { id: 'zero', name: 'Zero to Hero', studio: 'GoodEnough Games', store: 'Google Play', url: GP + 'com.GoodEnoughGames.ZeroToHero', icon: 'images/zero-icon.webp',
+    desc: 'Mobile RPG where you start as a nobody and work your way up to superhero. Pick gear, upgrade abilities and decide who to rob, who to help and what to keep.',
+    tags: 'Unity · Mobile · RPG', shots: [8,1,2,3,4,5,6,7,9].map(i => `images/zero-${i}.webp`) },
+  { id: 'sky', name: 'Sky Arena', studio: 'GoodEnough Games', store: 'Google Play', url: GP + 'com.goodenoughgames.skyarena', icon: 'images/sky-icon.webp',
+    desc: 'Squad builder set in a floating arena. Summon units, build your deck, clash with enemy armies and try to be the last one standing.',
+    tags: 'Unity · Mobile · Strategy', shots: [1,2,3,4].map(i => `images/sky-${i}.webp`) },
+  { id: 'patch', name: 'Patchwork Squad', studio: 'GoodEnough Games', store: 'Google Play', url: GP + 'com.udogames.patchworkmaster', icon: 'images/patch-icon.webp',
+    desc: 'Castle defense where you build monsters instead of buying units. Summon heads, arms, legs and bodies, merge identical parts into stronger ones, stitch them together on the grid and send the result into battle.',
+    tags: 'Unity · Mobile · Merge · Defense', shots: [1,2,3,4,5,6].map(i => `images/patch-${i}.webp`) },
+  { id: 'spinner', name: 'Idle Spinner Master', studio: 'GoodEnough Games', store: 'Google Play', url: GP + 'com.goodenoughgames.idlespinnermaster', icon: 'images/spinner-icon.webp',
+    desc: 'Idle battle game built around a spinning top. Upgrade your spinner, knock enemies out of the arena and keep pushing through stages while it earns on its own.',
+    tags: 'Unity · Mobile · Idle', shots: [1,2,3].map(i => `images/spinner-${i}.webp`),
+    clips: [1,2,3,4,5,6].map(i => ({ src: `videos/spinner-${i}.mp4`, poster: `videos/spinner-${i}-poster.jpg` })) },
+  { id: 'mining', name: 'Idle Mining Master', studio: 'GoodEnough Games', store: 'Google Play', url: GP + 'com.GoodEnoughGames.IdleMiningMaster', icon: 'images/mining-icon.webp',
+    desc: 'Idle mining game with merge mechanics. Mine ore, merge and upgrade your miners, and unlock new areas as you get stronger.',
+    tags: 'Unity · Mobile · Idle · Merge', shots: [1,2,3,4,5].map(i => `images/mining-${i}.webp`) },
+  { id: 'spatium', name: 'Spatium', studio: 'Celtwood Games', store: 'Steam', url: 'https://store.steampowered.com/app/3360740/Spatium/', icon: 'images/spatium-header.jpg',
+    desc: 'Rogue-lite action game set across the planets of the Decem Galaxy, where every run plays out differently. At Celtwood Games I built the modular combat systems, FSM-driven enemy AI and gameplay tools in Unity.',
+    tags: 'Unity · C# · FSM · Enemy AI', shots: [1,2,3,4,5,6].map(i => `images/spatium-${i}.jpg`) },
+];
+const PROTOS = [
+  { id: 'dragon', name: 'DragonBlast', url: 'https://github.com/senihyildirim/DragonBlast', desc: 'Mobile block puzzle that mixes grid-based placement with colour-matching combat. MVC architecture with separate gameplay, UI and data layers, drag-and-drop pieces, placement preview and line clearing.', tags: 'Unity · MVC · Puzzle' },
+  { id: 'tetris', name: 'Tetris Block Puzzle', url: 'https://github.com/senihyildirim/TetrisBlockPuzzle', desc: 'Grid-based mobile puzzle game. The board, piece and input systems are modular, so they can be reused in other puzzle projects.', tags: 'Unity · Modular systems · Puzzle' },
+  { id: 'arwifi', name: 'AR Wi-Fi', url: 'https://github.com/senihyildirim/AR-Wifi', desc: 'Internship project at Innova. An AR app that tests your internet speed and shows the result in the room around you, built in Unity with a Java plugin.', tags: 'Unity · AR Foundation · Java plugin' },
+];
+
+/* ============ Pixel icons ============ */
+const P = rects => `<svg class="ico" viewBox="0 0 16 16">${rects.map(r => `<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" fill="${r[4]}"/>`).join('')}</svg>`;
+const ICONS = {
+  folder: P([[1,3,6,2,'#000'],[1,5,14,9,'#000'],[2,4,5,1,'#ffe680'],[2,6,12,7,'#ffd24d'],[2,6,12,1,'#fff2b3'],[13,7,1,6,'#b38b00']]),
+  games: P([[1,3,6,2,'#000'],[1,5,14,9,'#000'],[2,4,5,1,'#ffe680'],[2,6,12,7,'#ffd24d'],[2,6,12,1,'#fff2b3'],[5,8,2,4,'#000'],[4,9,4,2,'#000'],[10,8,1,1,'#f04a3a'],[12,9,1,1,'#3ab54a'],[10,10,1,1,'#2a7de1'],[11,9,1,1,'#ffc93c']]),
+  text: P([[3,1,8,1,'#000'],[3,1,1,14,'#000'],[11,1,1,3,'#000'],[11,3,3,1,'#000'],[13,3,1,12,'#000'],[3,14,11,1,'#000'],[4,2,7,12,'#fff'],[11,4,2,10,'#fff'],[5,5,6,1,'#000'],[5,7,7,1,'#000'],[5,9,5,1,'#000'],[5,11,7,1,'#000']]),
+  pc: P([[1,2,14,9,'#000'],[2,3,12,7,'#c0c0c0'],[3,4,10,5,'#000080'],[3,4,10,1,'#55d0ff'],[6,11,4,1,'#000'],[4,12,8,2,'#000'],[5,12,6,1,'#c0c0c0']]),
+  trophy: P([[3,1,10,1,'#000'],[2,2,1,6,'#000'],[13,2,1,6,'#000'],[3,2,10,6,'#ffc93c'],[3,2,10,1,'#fff3b0'],[4,8,8,1,'#000'],[5,9,6,2,'#b38b00'],[6,9,4,2,'#ffc93c'],[4,11,8,1,'#000'],[3,12,10,3,'#000'],[4,13,8,1,'#c0c0c0'],[0,3,2,1,'#000'],[0,3,1,4,'#000'],[0,7,3,1,'#000'],[14,3,2,1,'#000'],[15,3,1,4,'#000'],[13,7,3,1,'#000']]),
+  mail: P([[1,3,14,10,'#000'],[2,4,12,8,'#fff'],[2,4,12,1,'#c0c0c0'],[3,5,1,1,'#000'],[12,5,1,1,'#000'],[4,6,1,1,'#000'],[11,6,1,1,'#000'],[5,7,1,1,'#000'],[10,7,1,1,'#000'],[6,8,1,1,'#000'],[9,8,1,1,'#000'],[7,9,2,1,'#000']]),
+  globe: P([[4,1,8,1,'#000'],[2,2,2,1,'#000'],[12,2,2,1,'#000'],[1,4,1,8,'#000'],[14,4,1,8,'#000'],[2,13,2,1,'#000'],[12,13,2,1,'#000'],[4,14,8,1,'#000'],[2,3,12,10,'#2a7de1'],[4,2,8,1,'#2a7de1'],[4,13,8,1,'#2a7de1'],[3,4,4,3,'#3ab54a'],[8,3,4,2,'#3ab54a'],[5,8,5,3,'#3ab54a'],[10,9,3,2,'#3ab54a']]),
+  bin: P([[5,1,6,1,'#000'],[3,2,10,1,'#000'],[2,3,12,1,'#000'],[3,4,10,11,'#000'],[4,5,8,9,'#c0c0c0'],[5,6,1,7,'#808080'],[7,6,1,7,'#808080'],[9,6,1,7,'#808080'],[6,2,4,1,'#c0c0c0'],[3,3,10,1,'#dfdfdf']]),
+  play: P([[1,2,14,12,'#000'],[2,3,12,10,'#000080'],[6,5,1,6,'#fff'],[7,6,1,4,'#fff'],[8,7,1,2,'#fff'],[2,12,12,1,'#c0c0c0']]),
+  img: P([[1,2,14,12,'#000'],[2,3,12,10,'#fff'],[3,4,10,8,'#55d0ff'],[3,9,10,3,'#3ab54a'],[9,5,2,2,'#ffc93c'],[5,8,3,2,'#2a7de1']]),
+  info: P([[4,1,8,1,'#000'],[2,2,2,1,'#000'],[12,2,2,1,'#000'],[1,4,1,8,'#000'],[14,4,1,8,'#000'],[2,13,2,1,'#000'],[12,13,2,1,'#000'],[4,14,8,1,'#000'],[2,3,12,10,'#2a7de1'],[4,2,8,1,'#2a7de1'],[4,13,8,1,'#2a7de1'],[7,4,2,2,'#fff'],[7,7,2,5,'#fff']]),
+  off: P([[2,2,12,12,'#000'],[3,3,10,10,'#c0c0c0'],[7,4,2,5,'#000'],[5,6,1,4,'#000'],[10,6,1,4,'#000'],[6,10,4,1,'#000']]),
+  github: `<svg class="ico" viewBox="0 0 24 24" style="shape-rendering:auto"><path fill="#000" d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.4-4-1.4-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-6 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>`,
+  linkedin: `<svg class="ico" viewBox="0 0 24 24" style="shape-rendering:auto"><rect width="24" height="24" fill="#0a66c2"/><path fill="#fff" d="M7 9h3v10H7zM8.5 4.5a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5zM12 9h3v1.4c.5-.9 1.6-1.6 3.1-1.6 3 0 3.9 1.9 3.9 4.6V19h-3v-4.8c0-1.2-.1-2.6-1.7-2.6s-2.3 1.2-2.3 2.6V19h-3z"/></svg>`,
+};
+const big = (svg, s) => svg.replace('class="ico"', `class="ico" style="width:${s}px;height:${s}px"`);
+
+/* ============ Window manager ============ */
+const WM = (() => {
+  const host = document.getElementById('windows'), tasks = document.getElementById('tasks');
+  const wins = new Map(); let z = 10, n = 0, active = null;
+  const mobile = () => matchMedia('(max-width: 760px)').matches;
+  const area = () => ({ w: host.clientWidth || innerWidth, h: host.clientHeight || innerHeight - 30 });
+
+  function open(def) {
+    if (wins.has(def.id)) { const w = wins.get(def.id); w.el.classList.remove('min'); focus(def.id); return w; }
+    const el = document.createElement('div'); el.className = 'win';
+    const a = area(), W = Math.min(def.w || 560, a.w - 20), H = Math.min(def.h || 420, a.h - 20);
+    const k = n++ % 8;
+    el.style.left = Math.max(10, Math.min(a.w - W - 10, 210 + k * 28)) + 'px';
+    el.style.top = Math.max(10, Math.min(a.h - H - 10, 24 + k * 28)) + 'px';
+    el.style.width = W + 'px'; el.style.height = H + 'px';
+    if (def.center) { el.style.left = Math.max(10, (a.w - W) / 2) + 'px'; el.style.top = Math.max(10, (a.h - H) / 2) + 'px'; }
+    el.innerHTML = `<div class="tbar">${def.icon || ICONS.folder}<span class="ttl">${def.title}</span><div class="tb"><button class="mn" aria-label="Minimize">_</button><button class="mx" aria-label="Maximize">□</button><button class="cl" aria-label="Close">×</button></div></div>`
+      + (def.menu ? `<div class="menubar">${def.menu.map(m => `<span><u>${m[0]}</u>${m.slice(1)}</span>`).join('')}</div>` : '')
+      + `<div class="wbody">${def.body}</div>`
+      + (def.status ? `<div class="status"><div>${def.status}</div><div>${def.status2 || ''}</div></div>` : '');
+    host.appendChild(el);
+    const tb = document.createElement('button'); tb.innerHTML = `${def.icon || ICONS.folder}<span>${def.title}</span>`; tasks.appendChild(tb);
+    const w = { el, tb, def }; wins.set(def.id, w);
+    el.querySelector('.mn').addEventListener('click', e => { e.stopPropagation(); minimize(def.id); });
+    el.querySelector('.mx').addEventListener('click', e => { e.stopPropagation(); el.classList.toggle('max'); });
+    el.querySelector('.cl').addEventListener('click', e => { e.stopPropagation(); close(def.id); });
+    el.querySelector('.tbar').addEventListener('dblclick', e => { if (!e.target.closest('button')) el.classList.toggle('max'); });
+    el.addEventListener('pointerdown', () => focus(def.id));
+    tb.addEventListener('click', () => { if (active === def.id && !el.classList.contains('min')) minimize(def.id); else { el.classList.remove('min'); focus(def.id); } });
+    drag(el);
+    if (def.onopen) def.onopen(el);
+    focus(def.id);
+    return w;
+  }
+  function focus(id) { const w = wins.get(id); if (!w) return; active = id; w.el.style.zIndex = ++z; wins.forEach((o, k) => { o.el.classList.toggle('active', k === id); o.tb.classList.toggle('on', k === id && !o.el.classList.contains('min')); }); }
+  function minimize(id) { const w = wins.get(id); if (!w) return; w.el.classList.add('min'); w.el.classList.remove('active'); w.tb.classList.remove('on'); if (active === id) active = null; }
+  function close(id) { const w = wins.get(id); if (!w) return; w.el.querySelectorAll('video').forEach(v => { v.pause(); v.removeAttribute('src'); }); w.el.remove(); w.tb.remove(); wins.delete(id); if (active === id) active = null; }
+  function drag(el) {
+    const bar = el.querySelector('.tbar'); let sx, sy, ox, oy, on = false;
+    bar.addEventListener('pointerdown', e => { if (e.target.closest('button') || el.classList.contains('max') || mobile()) return; on = true; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; bar.setPointerCapture(e.pointerId); });
+    bar.addEventListener('pointermove', e => { if (!on) return; const a = area(); el.style.left = Math.max(-el.offsetWidth + 60, Math.min(a.w - 60, ox + e.clientX - sx)) + 'px'; el.style.top = Math.max(0, Math.min(a.h - 24, oy + e.clientY - sy)) + 'px'; });
+    bar.addEventListener('pointerup', () => on = false);
+    bar.addEventListener('pointercancel', () => on = false);
+  }
+  return { open, close, focus, minimize };
+})();
+
+/* ============ Window definitions ============ */
+function libraryWindow() {
+  const feats = GAMES.map(g => {
+    const first = g.shots[0];
+    let row;
+    if (g.id === 'spatium') row = `<div class="fbg sharp" style="background-image:url('images/spatium-hero.jpg')"></div><img class="flogo" src="images/spatium-logo.png" alt="Spatium">`;
+    else if (g.id === 'zero') row = `<div class="fbg" style="background-image:url('${first}')"></div><div class="frow"><img class="wide" src="${first}" alt=""></div>`;
+    else if (g.clips) row = `<div class="fbg" style="background-image:url('${g.clips[2].poster}')"></div><div class="frow">${[0,2,4].map(i => `<video src="${g.clips[i].src}" poster="${g.clips[i].poster}" muted loop playsinline preload="none"></video>`).join('')}</div>`;
+    else row = `<div class="fbg" style="background-image:url('${first}')"></div><div class="frow">${g.shots.slice(0, 3).map(s => `<img src="${s}" alt="">`).join('')}</div>`;
+    return `<div class="fslide" data-f="${g.id}">${row}<div class="fcap"><img src="${g.icon}" alt=""><b>${g.name}</b><small>${g.store}</small><button data-open="${g.id}">Open</button></div></div>`;
+  }).join('');
+  const tiles = GAMES.map(g => `<div class="tile" data-game="${g.id}"><div class="tart"><img src="${g.id === 'spatium' ? 'images/spatium-1.jpg' : g.id === 'zero' ? 'images/zero-1.webp' : g.shots[0]}" alt="" loading="lazy"><img class="tic" src="${g.icon}" alt="">${g.clips ? '<span class="tvid">▶ clips</span>' : ''}</div><span>${g.name}</span></div>`).join('');
+  const protos = PROTOS.map(g => `<div class="tile proto" data-proto="${g.id}"><div class="tart">${ICONS.folder}</div><span>${g.name}</span></div>`).join('');
+  return {
+    id: 'library', title: 'Game Library', icon: ICONS.games, w: 980, h: 660, center: true,
+    menu: ['File', 'View', 'Help'],
+    body: `<div class="lib"><div class="feat">${feats}<div class="fnav"><button data-fp>◄</button><button data-fn>►</button></div><div class="fdots">${GAMES.map(() => '<i></i>').join('')}</div></div>
+      <div class="grp">Released games (${GAMES.length})</div><div class="tiles">${tiles}</div>
+      <div class="grp">Prototypes and experiments (source on GitHub)</div><div class="tiles">${protos}</div></div>`,
+    status: `${GAMES.length} games · ${PROTOS.length} prototypes`, status2: 'Click a tile to open it',
+    onopen(el) {
+      const slides = [...el.querySelectorAll('.fslide')], dots = [...el.querySelectorAll('.fdots i')];
+      let i = 0, timer;
+      const go = n => { i = (n + slides.length) % slides.length; slides.forEach((s, k) => { s.classList.toggle('on', k === i); s.querySelectorAll('video').forEach(v => { if (k === i) { if (v.preload === 'none') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); } else v.pause(); }); }); dots.forEach((d, k) => d.classList.toggle('on', k === i)); };
+      const restart = () => { clearInterval(timer); timer = setInterval(() => go(i + 1), 6000); };
+      el.querySelector('[data-fp]').addEventListener('click', () => { go(i - 1); restart(); });
+      el.querySelector('[data-fn]').addEventListener('click', () => { go(i + 1); restart(); });
+      el.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => WM.open(gameWindow(GAMES.find(x => x.id === b.dataset.open)))));
+      el.querySelectorAll('.tile[data-game]').forEach(t => t.addEventListener('click', () => WM.open(gameWindow(GAMES.find(x => x.id === t.dataset.game)))));
+      el.querySelectorAll('.tile[data-proto]').forEach(t => t.addEventListener('click', () => WM.open(protoWindow(PROTOS.find(x => x.id === t.dataset.proto)))));
+      go(0); restart();
+      new MutationObserver(() => { if (!document.body.contains(el)) clearInterval(timer); }).observe(document.getElementById('windows'), { childList: true });
+    }
+  };
+}
+
+function gamesWindow() {
+  const items = GAMES.map(g => `<div class="ficon" tabindex="0" data-game="${g.id}"><img src="${g.icon}" alt=""><span>${g.name}</span></div>`).join('');
+  const protos = PROTOS.map(g => `<div class="ficon" tabindex="0" data-proto="${g.id}">${ICONS.folder}<span>${g.name}</span></div>`).join('');
+  return {
+    id: 'games', title: 'My Games', icon: ICONS.games, w: 640, h: 470,
+    menu: ['File', 'Edit', 'View', 'Help'],
+    body: `<div class="addr"><span>Address</span><div class="box sunk">${ICONS.games}C:\\Senih\\Games</div></div><div class="explorer"><div class="grp">Released games</div>${items}<div class="grp">Prototypes and experiments (source on GitHub)</div>${protos}</div>`,
+    status: `${GAMES.length + PROTOS.length} object(s)`, status2: 'Click an icon to open it',
+    onopen(el) {
+      el.querySelectorAll('[data-game]').forEach(d => { const g = GAMES.find(x => x.id === d.dataset.game); const o = () => WM.open(gameWindow(g)); d.addEventListener('click', o); d.addEventListener('keydown', e => { if (e.key === 'Enter') o(); }); });
+      el.querySelectorAll('[data-proto]').forEach(d => { const g = PROTOS.find(x => x.id === d.dataset.proto); const o = () => WM.open(protoWindow(g)); d.addEventListener('click', o); d.addEventListener('keydown', e => { if (e.key === 'Enter') o(); }); });
+    }
+  };
+}
+
+function gameWindow(g) {
+  const clips = (g.clips || []).map((c, i) => `<div class="th vid" data-clip="${i}"><img src="${c.poster}" alt="" loading="lazy"></div>`).join('');
+  const shots = g.shots.map((s, i) => `<div class="th" data-shot="${i}"><img src="${s}" alt="" loading="lazy"></div>`).join('');
+  return {
+    id: 'game-' + g.id, title: g.name, icon: `<img src="${g.icon}" alt="">`, w: 620, h: 400,
+    body: `<div class="game">
+      <div class="gi"><img src="${g.icon}" alt=""></div>
+      <div><h2>${g.name}</h2><div class="meta">${g.studio} · ${g.store} · ${g.tags}</div><p>${g.desc}</p></div>
+      <div class="shots"><div class="lbl">${g.clips ? 'Clips and screenshots' : 'Screenshots'} (click to open)</div><div class="strip sunk">${clips}${shots}</div></div>
+      <div class="btns"><a class="btn def" href="${g.url}" target="_blank" rel="noopener">Open in ${g.store}</a><button data-close>Close</button></div>
+    </div>`,
+    onopen(el) {
+      el.querySelector('[data-close]').addEventListener('click', () => WM.close('game-' + g.id));
+      el.querySelectorAll('[data-shot]').forEach(t => t.addEventListener('click', () => openViewer(g, +t.dataset.shot)));
+      el.querySelectorAll('[data-clip]').forEach(t => t.addEventListener('click', () => openPlayer(g, +t.dataset.clip)));
+    }
+  };
+}
+
+function protoWindow(g) {
+  return {
+    id: 'proto-' + g.id, title: g.name, icon: ICONS.folder, w: 480, h: 250,
+    body: `<div class="game" style="grid-template-columns:48px 1fr"><div class="gi">${big(ICONS.folder, 40)}</div><div><h2>${g.name}</h2><div class="meta">${g.tags}</div><p>${g.desc}</p></div><div class="btns"><a class="btn def" href="${g.url}" target="_blank" rel="noopener">Open on GitHub</a><button data-close>Close</button></div></div>`,
+    onopen(el) { el.querySelector('[data-close]').addEventListener('click', () => WM.close('proto-' + g.id)); }
+  };
+}
+
+function openViewer(g, i) {
+  const list = g.shots; let idx = i;
+  WM.close('viewer');
+  WM.open({
+    id: 'viewer', title: `${g.name} – Image Viewer`, icon: ICONS.img, w: 760, h: 560,
+    body: `<div style="display:flex;flex-direction:column;height:100%"><div class="viewer" style="flex:1;min-height:0"><img alt=""></div><div class="vctl"><button data-p>◄</button><button data-n>►</button><div class="pos sunk"></div></div></div>`,
+    onopen(el) {
+      const img = el.querySelector('img'), pos = el.querySelector('.pos');
+      const show = () => { img.src = list[idx]; pos.textContent = `${g.name} · ${idx + 1} / ${list.length}`; };
+      el.querySelector('[data-p]').addEventListener('click', () => { idx = (idx - 1 + list.length) % list.length; show(); });
+      el.querySelector('[data-n]').addEventListener('click', () => { idx = (idx + 1) % list.length; show(); });
+      show();
+    }
+  });
+}
+
+function openPlayer(g, i) {
+  const list = g.clips; let idx = i;
+  WM.close('player');
+  WM.open({
+    id: 'player', title: `${g.name} – Media Player`, icon: ICONS.play, w: 420, h: 640,
+    menu: ['File', 'View', 'Play', 'Help'],
+    body: `<div style="display:flex;flex-direction:column;height:100%"><div class="viewer" style="flex:1;min-height:0"><video playsinline loop muted autoplay></video></div><div class="vctl"><button data-p>◄</button><button data-pl>▶</button><button data-n>►</button><div class="pos sunk"></div></div></div>`,
+    onopen(el) {
+      const v = el.querySelector('video'), pos = el.querySelector('.pos'), pl = el.querySelector('[data-pl]');
+      const show = () => { v.src = list[idx].src; v.poster = list[idx].poster; v.play().catch(() => {}); pos.textContent = `Clip ${idx + 1} / ${list.length} · muted`; };
+      el.querySelector('[data-p]').addEventListener('click', () => { idx = (idx - 1 + list.length) % list.length; show(); });
+      el.querySelector('[data-n]').addEventListener('click', () => { idx = (idx + 1) % list.length; show(); });
+      pl.addEventListener('click', () => { if (v.paused) v.play(); else v.pause(); });
+      v.addEventListener('play', () => pl.textContent = '▐▐');
+      v.addEventListener('pause', () => pl.textContent = '▶');
+      show();
+    }
+  });
+}
+
+const README = {
+  id: 'readme', title: 'README.txt – Notepad', icon: ICONS.text, w: 560, h: 420, menu: ['File', 'Edit', 'Search', 'Help'],
+  body: `<div class="note">SENIH YILDIRIM
+Game developer · Istanbul, Turkey
+=====================================
+
+I make games in Unity and C#, mostly mobile casual
+puzzle games and action games.
+
+These days I do contract work on mobile puzzle and
+casual games (core mechanics, game feel, rapid
+prototyping, mobile performance), and I'm a
+research and teaching assistant in Computer
+Engineering at Istanbul Technical University while
+finishing my M.Sc.
+
+Most of my time goes into gameplay systems, enemy
+AI, UI and making things feel good to play.
+
+TOOLBOX
+-------
+Games ........ Unity, C#, 2D mobile, casual puzzle,
+               gameplay systems, UI systems, animation,
+               game feel, FSMs, AR Foundation
+Architecture . OOP, SOLID, design patterns, MVC,
+               service-based architecture, Unity
+               Profiler, memory management, object
+               pooling, UI optimization
+Also ......... React Native, React, .NET, PostgreSQL,
+               Python, Git
+
+LANGUAGES
+---------
+English (fluent), Turkish (native)
+
+CONTACT
+-------
+ahmedsenihyildirim@gmail.com
+github.com/senihyildirim
+linkedin.com/in/senihyildirim
+</div>`
+};
+
+const JOURNEY = {
+  id: 'journey', title: 'Journey – Explorer', icon: ICONS.pc, w: 700, h: 430, menu: ['File', 'Edit', 'View', 'Help'],
+  body: `<div class="addr"><span>Address</span><div class="box sunk">${ICONS.pc}C:\\Senih\\Journey</div></div>
+  <table class="lv"><thead><tr><th>Period</th><th>Role</th><th>Where</th><th>Notes</th></tr></thead><tbody>
+  <tr><td class="k">May 2025 – now</td><td>Unity Mobile Game Developer</td><td class="k">Contract</td><td>Mobile puzzle and casual games in Unity and C#: core gameplay mechanics, game feel, rapid prototyping and mobile performance optimization. Gameplay systems such as puzzle mechanics, boosters, level progression, reward systems and mobile UI/UX.</td></tr>
+  <tr><td class="k">Apr 2025 – now</td><td>Research &amp; Teaching Assistant</td><td class="k">ITU</td><td>Turkcell Research Fellowship. Assisting Data Structures, OOP and Microprocessors (C / Assembly).</td></tr>
+  <tr><td class="k">Aug 2024 – Feb 2025</td><td>Game Developer (Unity)</td><td class="k">Celtwood Games</td><td>Core gameplay for an action game (Spatium), FSM enemy AI, modular combat systems.</td></tr>
+  <tr><td class="k">Aug 2022 – Aug 2024</td><td>Full-Stack Developer</td><td class="k">Geosys</td><td>React Native apps, React, PostgreSQL, .NET. Shipped and maintained the <a href="${GP}com.farmlabs.agro4" target="_blank" rel="noopener">AGRO4 Field Tracking</a> app on Google Play.</td></tr>
+  <tr><td class="k">Jul – Aug 2022</td><td>Software Development Intern</td><td class="k">Innova</td><td>AR Wi-Fi speed test app in Unity with a Java plugin.</td></tr>
+  <tr><td class="k">2025 – ongoing</td><td>M.Sc. Computer Engineering</td><td class="k">ITU</td><td>Istanbul Technical University, Istanbul.</td></tr>
+  <tr><td class="k">2019 – 2024</td><td>B.Sc. Computer Engineering</td><td class="k">Gazi University</td><td>Gazi University, Ankara.</td></tr>
+  </tbody></table>`,
+  status: '7 object(s)', status2: ''
+};
+
+const JAMS = {
+  id: 'jams', title: 'Achievements', icon: ICONS.trophy, w: 470, h: 270,
+  body: `<div class="dlg">
+    <div class="ach sunk">${big(ICONS.trophy, 36)}<div><b>2nd place · INFINIA Game Hackathon</b><small>36-hour Unity game development competition, July 2023.</small></div></div>
+    <div class="ach sunk">${big(ICONS.trophy, 36)}<div><b>Top 5 · Rollic Game Jam</b><small>Mobile puzzle game made with a team, December 2025. Responsible for product direction and gameplay flow.</small></div></div>
+    <div style="text-align:right"><button data-close>OK</button></div>
+  </div>`,
+  onopen(el) { el.querySelector('[data-close]').addEventListener('click', () => WM.close('jams')); }
+};
+
+const OTHER = {
+  id: 'other', title: 'Other stuff', icon: ICONS.folder, w: 520, h: 370, menu: ['File', 'Edit', 'View', 'Help'],
+  body: `<div class="addr"><span>Address</span><div class="box sunk">${ICONS.folder}C:\\Senih\\Other</div></div>
+  <div class="links">
+    <a href="${GP}com.farmlabs.agro4" target="_blank" rel="noopener">${ICONS.globe}<div><b>AGRO4 Field Tracking</b><br><small>Not a game, but it shipped. React Native field tracking app built and maintained for two years at Geosys. On Google Play.</small></div></a>
+    <a href="https://github.com/senihyildirim/AR-Wifi" target="_blank" rel="noopener">${ICONS.github}<div><b>AR Wi-Fi</b><br><small>Internship project at Innova. AR internet speed test in Unity with a Java plugin. Source on GitHub.</small></div></a>
+    <a href="#" data-noop>${ICONS.pc}<div><b>In the classroom</b><br><small>Teaching assistant for Data Structures, Object-Oriented Programming and Microprocessors at ITU. Lots of C, a fair bit of assembly, a lot of debugging with students.</small></div></a>
+  </div>`,
+  onopen(el) { el.querySelector('[data-noop]').addEventListener('click', e => e.preventDefault()); }
+};
+
+const CONTACT = {
+  id: 'contact', title: 'New Message', icon: ICONS.mail, w: 500, h: 380, menu: ['File', 'Edit', 'View', 'Insert', 'Help'],
+  body: `<div class="form">
+    <div class="field"><span>To:</span><div class="sunk">ahmedsenihyildirim@gmail.com</div></div>
+    <div class="field"><span>Subject:</span><div class="sunk">Hi Senih</div></div>
+    <div class="sunk msg">Open to game dev work, collaborations and jam teams. Email is the easiest way to reach me. The Send button opens your mail app.</div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+      <a class="btn" href="https://www.linkedin.com/in/senihyildirim/" target="_blank" rel="noopener">LinkedIn</a>
+      <a class="btn" href="https://github.com/senihyildirim" target="_blank" rel="noopener">GitHub</a>
+      <a class="btn def" href="mailto:ahmedsenihyildirim@gmail.com?subject=Hi%20Senih">Send</a>
+    </div>
+  </div>`
+};
+
+const BIN = {
+  id: 'bin', title: 'Recycle Bin', icon: ICONS.bin, w: 420, h: 220,
+  body: `<div class="dlg"><div class="ach sunk">${big(ICONS.bin, 36)}<div><b>The Recycle Bin is empty.</b><small>Old prototypes live on GitHub instead.</small></div></div><div style="text-align:right"><button data-close>OK</button></div></div>`,
+  onopen(el) { el.querySelector('[data-close]').addEventListener('click', () => WM.close('bin')); }
+};
+
+/* ============ Desktop icons ============ */
+const DESK = [
+  { label: 'Game Library', icon: ICONS.games, run: () => WM.open(libraryWindow()) },
+  { label: 'My Games', icon: ICONS.folder, run: () => WM.open(gamesWindow()) },
+  { label: 'README.txt', icon: ICONS.text, run: () => WM.open(README) },
+  { label: 'Journey', icon: ICONS.pc, run: () => WM.open(JOURNEY) },
+  { label: 'Achievements', icon: ICONS.trophy, run: () => WM.open(JAMS) },
+  { label: 'Other stuff', icon: ICONS.folder, run: () => WM.open(OTHER) },
+  { label: 'Contact', icon: ICONS.mail, run: () => WM.open(CONTACT) },
+  { label: 'Recycle Bin', icon: ICONS.bin, run: () => WM.open(BIN) },
+  { label: 'Spinner clips', icon: ICONS.play, run: () => openPlayer(GAMES.find(g => g.id === 'spinner'), 0) },
+  { label: 'GitHub', icon: ICONS.github, href: 'https://github.com/senihyildirim' },
+  { label: 'LinkedIn', icon: ICONS.linkedin, href: 'https://www.linkedin.com/in/senihyildirim/' },
+];
+(function () {
+  const host = document.getElementById('icons');
+  DESK.forEach(d => {
+    const el = document.createElement(d.href ? 'a' : 'div'); el.className = 'dicon'; el.tabIndex = 0;
+    if (d.href) { el.href = d.href; el.target = '_blank'; el.rel = 'noopener'; }
+    el.innerHTML = `${d.icon}<span>${d.label}</span>`;
+    const run = () => { if (!d.href) d.run(); };
+    el.addEventListener('click', () => { document.querySelectorAll('.dicon.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); run(); });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+    host.appendChild(el);
+  });
+  document.getElementById('desktop').addEventListener('pointerdown', e => { if (e.target === e.currentTarget || e.target.id === 'icons' || e.target.id === 'windows') document.querySelectorAll('.dicon.sel').forEach(x => x.classList.remove('sel')); });
+})();
+
+/* ============ Start menu ============ */
+(function () {
+  const sm = document.getElementById('startmenu'), ul = document.getElementById('smenu'), btn = document.getElementById('start');
+  const items = [
+    { l: 'Game Library', i: ICONS.games, r: () => WM.open(libraryWindow()) },
+    { l: 'My Games (folder view)', i: ICONS.folder, r: () => WM.open(gamesWindow()) },
+    { l: 'Idle Spinner Master clips', i: ICONS.play, r: () => openPlayer(GAMES.find(g => g.id === 'spinner'), 0) },
+    { l: 'README.txt', i: ICONS.text, r: () => WM.open(README) },
+    { l: 'Journey', i: ICONS.pc, r: () => WM.open(JOURNEY) },
+    { l: 'Achievements', i: ICONS.trophy, r: () => WM.open(JAMS) },
+    { l: 'Other stuff', i: ICONS.folder, r: () => WM.open(OTHER) },
+    { sep: true },
+    { l: 'GitHub', i: ICONS.github, h: 'https://github.com/senihyildirim' },
+    { l: 'LinkedIn', i: ICONS.linkedin, h: 'https://www.linkedin.com/in/senihyildirim/' },
+    { l: 'Contact…', i: ICONS.mail, r: () => WM.open(CONTACT) },
+    { sep: true },
+    { l: 'Shut Down…', i: ICONS.off, r: shutdown },
+  ];
+  items.forEach(it => {
+    const li = document.createElement('li');
+    if (it.sep) { li.className = 'sep'; ul.appendChild(li); return; }
+    li.innerHTML = it.h ? `<a href="${it.h}" target="_blank" rel="noopener">${it.i}<span>${it.l}</span></a>` : `${it.i}<span>${it.l}</span>`;
+    li.addEventListener('click', () => { toggle(false); if (!it.h) it.r(); });
+    ul.appendChild(li);
+  });
+  function toggle(f) { const on = f === undefined ? !sm.classList.contains('open') : f; sm.classList.toggle('open', on); btn.classList.toggle('on', on); }
+  btn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+  document.addEventListener('pointerdown', e => { if (!sm.contains(e.target) && !btn.contains(e.target)) toggle(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+})();
+
+function shutdown() {
+  document.querySelectorAll('video').forEach(v => v.pause());
+  document.getElementById('shutdown').classList.add('on');
+}
+document.getElementById('reboot').addEventListener('click', e => { e.preventDefault(); document.getElementById('shutdown').classList.remove('on'); });
+
+/* ============ Clock ============ */
+(function () {
+  const c = document.getElementById('clock'), d = document.getElementById('date');
+  const tick = () => { const t = new Date(); c.textContent = t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); d.textContent = t.toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }); };
+  tick(); setInterval(tick, 10000);
+})();
+
+/* ============ Startup ============ */
+WM.open(README); WM.open(libraryWindow());
+</script>
+</body>
+</html>
