@@ -9,6 +9,14 @@
 <meta property="og:description" content="Unity game developer from Istanbul. A portfolio that looks like an old desktop.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><rect width='16' height='16' fill='%23008080'/><rect x='2' y='3' width='12' height='9' fill='%23c0c0c0'/><rect x='2' y='3' width='12' height='2' fill='%23000080'/><rect x='5' y='12' width='6' height='1' fill='%23808080'/><rect x='4' y='13' width='8' height='1' fill='%23c0c0c0'/></svg>">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DPKK3CPGJ6"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-DPKK3CPGJ6');
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -248,6 +256,9 @@
 <div id="shutdown"><div>It's now safe to close this tab.<br><br><a href="#" id="reboot">Or click here to restart Senih 95</a></div></div>
 
 <script>
+/* ============ Analytics helper ============ */
+const track = (name, params) => { try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {} };
+
 /* ============ Data ============ */
 const GP = 'https://play.google.com/store/apps/details?id=';
 const GAMES = [
@@ -332,6 +343,7 @@ const WM = (() => {
     drag(el);
     if (def.onopen) def.onopen(el);
     focus(def.id);
+    track('open_window', { window_id: def.id, window_title: def.title });
     return w;
   }
   function focus(id) { const w = wins.get(id); if (!w) return; active = id; w.el.style.zIndex = ++z; wins.forEach((o, k) => { o.el.classList.toggle('active', k === id); o.tb.classList.toggle('on', k === id && !o.el.classList.contains('min')); }); }
@@ -374,7 +386,7 @@ function libraryWindow() {
       const restart = () => { clearInterval(timer); timer = setInterval(() => go(i + 1), 6000); };
       el.querySelector('[data-fp]').addEventListener('click', () => { go(i - 1); restart(); });
       el.querySelector('[data-fn]').addEventListener('click', () => { go(i + 1); restart(); });
-      el.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => WM.open(gameWindow(GAMES.find(x => x.id === b.dataset.open)))));
+      el.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { track('featured_open', { game: b.dataset.open }); WM.open(gameWindow(GAMES.find(x => x.id === b.dataset.open))); }));
       el.querySelectorAll('.tile[data-game]').forEach(t => t.addEventListener('click', () => WM.open(gameWindow(GAMES.find(x => x.id === t.dataset.game)))));
       el.querySelectorAll('.tile[data-proto]').forEach(t => t.addEventListener('click', () => WM.open(protoWindow(PROTOS.find(x => x.id === t.dataset.proto)))));
       go(0); restart();
@@ -411,6 +423,7 @@ function gameWindow(g) {
     </div>`,
     onopen(el) {
       el.querySelector('[data-close]').addEventListener('click', () => WM.close('game-' + g.id));
+      el.querySelector('.btns a.btn').addEventListener('click', () => track('store_click', { game: g.name, store: g.store }));
       el.querySelectorAll('[data-shot]').forEach(t => t.addEventListener('click', () => openViewer(g, +t.dataset.shot)));
       el.querySelectorAll('[data-clip]').forEach(t => t.addEventListener('click', () => openPlayer(g, +t.dataset.clip)));
     }
@@ -421,7 +434,7 @@ function protoWindow(g) {
   return {
     id: 'proto-' + g.id, title: g.name, icon: ICONS.folder, w: 480, h: 250,
     body: `<div class="game" style="grid-template-columns:48px 1fr"><div class="gi">${big(ICONS.folder, 40)}</div><div><h2>${g.name}</h2><div class="meta">${g.tags}</div><p>${g.desc}</p></div><div class="btns"><a class="btn def" href="${g.url}" target="_blank" rel="noopener">Open on GitHub</a><button data-close>Close</button></div></div>`,
-    onopen(el) { el.querySelector('[data-close]').addEventListener('click', () => WM.close('proto-' + g.id)); }
+    onopen(el) { el.querySelector('[data-close]').addEventListener('click', () => WM.close('proto-' + g.id)); el.querySelector('.btns a.btn').addEventListener('click', () => track('store_click', { game: g.name, store: 'GitHub' })); }
   };
 }
 
@@ -433,7 +446,7 @@ function openViewer(g, i) {
     body: `<div style="display:flex;flex-direction:column;height:100%"><div class="viewer" style="flex:1;min-height:0"><img alt=""></div><div class="vctl"><button data-p>◄</button><button data-n>►</button><div class="pos sunk"></div></div></div>`,
     onopen(el) {
       const img = el.querySelector('img'), pos = el.querySelector('.pos');
-      const show = () => { img.src = list[idx]; pos.textContent = `${g.name} · ${idx + 1} / ${list.length}`; };
+      const show = () => { img.src = list[idx]; pos.textContent = `${g.name} · ${idx + 1} / ${list.length}`; track('view_screenshot', { game: g.name, index: idx + 1 }); };
       el.querySelector('[data-p]').addEventListener('click', () => { idx = (idx - 1 + list.length) % list.length; show(); });
       el.querySelector('[data-n]').addEventListener('click', () => { idx = (idx + 1) % list.length; show(); });
       show();
@@ -450,7 +463,7 @@ function openPlayer(g, i) {
     body: `<div style="display:flex;flex-direction:column;height:100%"><div class="viewer" style="flex:1;min-height:0"><video playsinline loop muted autoplay></video></div><div class="vctl"><button data-p>◄</button><button data-pl>▶</button><button data-n>►</button><div class="pos sunk"></div></div></div>`,
     onopen(el) {
       const v = el.querySelector('video'), pos = el.querySelector('.pos'), pl = el.querySelector('[data-pl]');
-      const show = () => { v.src = list[idx].src; v.poster = list[idx].poster; v.play().catch(() => {}); pos.textContent = `Clip ${idx + 1} / ${list.length} · muted`; };
+      const show = () => { v.src = list[idx].src; v.poster = list[idx].poster; v.play().catch(() => {}); pos.textContent = `Clip ${idx + 1} / ${list.length} · muted`; track('play_clip', { game: g.name, clip: idx + 1 }); };
       el.querySelector('[data-p]').addEventListener('click', () => { idx = (idx - 1 + list.length) % list.length; show(); });
       el.querySelector('[data-n]').addEventListener('click', () => { idx = (idx + 1) % list.length; show(); });
       pl.addEventListener('click', () => { if (v.paused) v.play(); else v.pause(); });
@@ -551,7 +564,8 @@ const CONTACT = {
       <a class="btn" href="https://github.com/senihyildirim" target="_blank" rel="noopener">GitHub</a>
       <a class="btn def" href="mailto:ahmedsenihyildirim@gmail.com?subject=Hi%20Senih">Send</a>
     </div>
-  </div>`
+  </div>`,
+  onopen(el) { el.querySelectorAll('a.btn').forEach(a => a.addEventListener('click', () => track('contact_click', { label: a.textContent.trim() }))); }
 };
 
 const BIN = {
@@ -581,7 +595,7 @@ const DESK = [
     if (d.href) { el.href = d.href; el.target = '_blank'; el.rel = 'noopener'; }
     el.innerHTML = `${d.icon}<span>${d.label}</span>`;
     const run = () => { if (!d.href) d.run(); };
-    el.addEventListener('click', () => { document.querySelectorAll('.dicon.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); run(); });
+    el.addEventListener('click', () => { document.querySelectorAll('.dicon.sel').forEach(x => x.classList.remove('sel')); el.classList.add('sel'); if (d.href) track('outbound_click', { label: d.label, from: 'desktop' }); run(); });
     el.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
     host.appendChild(el);
   });
@@ -610,7 +624,7 @@ const DESK = [
     const li = document.createElement('li');
     if (it.sep) { li.className = 'sep'; ul.appendChild(li); return; }
     li.innerHTML = it.h ? `<a href="${it.h}" target="_blank" rel="noopener">${it.i}<span>${it.l}</span></a>` : `${it.i}<span>${it.l}</span>`;
-    li.addEventListener('click', () => { toggle(false); if (!it.h) it.r(); });
+    li.addEventListener('click', () => { toggle(false); if (it.h) track('outbound_click', { label: it.l, from: 'start_menu' }); else { track('start_menu', { item: it.l }); it.r(); } });
     ul.appendChild(li);
   });
   function toggle(f) { const on = f === undefined ? !sm.classList.contains('open') : f; sm.classList.toggle('open', on); btn.classList.toggle('on', on); }
